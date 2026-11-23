@@ -56,6 +56,24 @@ Docs: outgoing messages stored on server for **24 hours**.
 
 ---
 
-## Not in this SDK
+## `lastIncomingCalls`
 
-- `lastIncomingCalls`, `lastOutgoingCalls`
+**Docs:** https://green-api.com/en/docs/api/journals/LastIncomingCalls/
+
+```php
+public function lastIncomingCalls(?int $minutes = null): stdClass
+```
+
+Optional `minutes` window, 24 hours by default.
+
+---
+
+## `lastOutgoingCalls`
+
+**Docs:** https://green-api.com/en/docs/api/journals/LastOutgoingCalls/
+
+```php
+public function lastOutgoingCalls(?int $minutes = null): stdClass
+```
+
+Optional `minutes` window, 24 hours by default.

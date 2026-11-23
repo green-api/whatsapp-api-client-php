@@ -110,6 +110,32 @@ if ($resultCreate->code == 200)
 
 Ссылка на пример: [createGroupAndSendMessage.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/createGroupAndSendMessage.php)
 
+### Голосовые звонки
+
+Методы `calls` управляют голосовыми звонками WhatsApp инстанса: только звонки 1:1, один звонок за раз, на тарифах со
+звонками. Они начинают, принимают, отклоняют и завершают звонки и возвращают состояние звонка и запись. Для звука
+звонка нужен WebRTC, которого нет в этой библиотеке, поэтому звонок, принятый из PHP, идёт без звука. Исходящие звонки
+работают только в чаты, которые писали или звонили инстансу за последние 72 часа.
+
+```
+$dial = $greenApi->calls->callsDial('11001234567@c.us');
+$callId = $dial->data->callId;
+
+$state = $greenApi->calls->callsState();
+echo $state->data->state;
+
+$greenApi->calls->callsHangUp();
+
+$recording = $greenApi->calls->getCallRecording($callId);
+$incoming = $greenApi->journals->lastIncomingCalls(60);
+```
+
+`callId` совпадает с `idMessage` в уведомлениях о звонках (`incomingCall`, `outgoingCall`), включите их через
+`incomingCallWebhook` и `outgoingCallWebhook` в `setSettings`. Методы, которым нужен звонок, возвращают код 409, если
+звонка нет.
+
+Ссылка на пример: [calls.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/calls.php)
+
 ### Получение входящих сообщений через HTTP API
 
 Общая концепция получения данных в Green API описана [здесь](https://green-api.com/docs/api/receiving/)
@@ -144,6 +170,7 @@ body | тело сообщения (json)
 | Пример отправки интерактивных кнопок                 | [sendInteractiveButtons.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/sendInteractiveButtons.php)     |
 | Пример изменения настроек группы                     | [updateGroupSettings.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/updateGroupSettings.php)           |
 | Пример получения списка чатов                        | [getChats.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/getChats.php)                                 |
+| Пример голосовых звонков                             | [calls.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/calls.php)                                       |
 
 ## Полный список методов библиотеки
 
@@ -159,6 +186,13 @@ body | тело сообщения (json)
 | `account.setProfilePicture`            | Метод предназначен для установки аватара аккаунта                                                                         | [SetProfilePicture](https://green-api.com/docs/api/account/SetProfilePicture/)                           |
 | `account.getAuthorizationCode`         | Метод предназначен для авторизации инстанса по номеру телефона                                                            | [GetAuthorizationCode](https://green-api.com/docs/api/account/GetAuthorizationCode/)                     |
 | `account.updateApiToken`               | Метод предназначен для обновления токена инстанса                                                                         | [UpdateApiToken](https://green-api.com/docs/api/account/UpdateApiToken/)                                  |
+| `calls.callsDial`                      | Метод начинает исходящий голосовой звонок                                                                                 | [CallsDial](https://green-api.com/docs/api/calls/callsDial/)                                              |
+| `calls.callsAccept`                    | Метод принимает входящий звонок                                                                                           | [CallsAccept](https://green-api.com/docs/api/calls/callsAccept/)                                          |
+| `calls.callsReject`                    | Метод отклоняет входящий звонок                                                                                           | [CallsReject](https://green-api.com/docs/api/calls/callsReject/)                                          |
+| `calls.callsHangUp`                    | Метод завершает текущий звонок                                                                                            | [CallsHangUp](https://green-api.com/docs/api/calls/callsHangUp/)                                          |
+| `calls.callsState`                     | Метод возвращает текущее состояние звонка                                                                                 | [CallsState](https://green-api.com/docs/api/calls/callsState/)                                            |
+| `calls.callsGetIceServers`             | Метод возвращает ICE-серверы для звука звонка                                                                             | [CallsGetIceServers](https://green-api.com/docs/api/calls/callsGetIceServers/)                            |
+| `calls.getCallRecording`               | Метод возвращает запись звонка                                                                                            |                                                                                                           |
 | `contacts.addContact()`                | Метод предназначен для добавления контакта                                                                                | [AddContact](https://green-api.com/docs/api/contacts/AddContact)                              |
 | `contacts.editContact()`               | Метод предназначен для изменения контакта                                                                                 | [EditContact](https://green-api.com/docs/api/contacts/EditContact)                             |
 | `contacts.deleteContact()`             | Метод предназначен для удаления контакта                                                                                  | [DeleteContact](https://green-api.com/docs/api/contacts/DeleteContact)                  |
@@ -175,6 +209,8 @@ body | тело сообщения (json)
 | `journals.getChatHistory`              | Метод возвращает историю сообщений чата                                                                                   | [GetChatHistory](https://green-api.com/docs/api/journals/GetChatHistory/)                                |
 | `journals.lastIncomingMessages`        | Метод возвращает крайние входящие сообщения аккаунта                                                                      | [LastIncomingMessages](https://green-api.com/docs/api/journals/LastIncomingMessages/)                    |
 | `journals.lastOutgoingMessages`        | Метод возвращает крайние отправленные сообщения аккаунта                                                                  | [LastOutgoingMessages](https://green-api.com/docs/api/journals/LastOutgoingMessages/)                    |
+| `journals.lastIncomingCalls`           | Метод возвращает крайние входящие звонки аккаунта                                                                         | [LastIncomingCalls](https://green-api.com/docs/api/journals/LastIncomingCalls/)                          |
+| `journals.lastOutgoingCalls`           | Метод возвращает крайние исходящие звонки аккаунта                                                                        | [LastOutgoingCalls](https://green-api.com/docs/api/journals/LastOutgoingCalls/)                          |
 | `queues.showMessagesQueue`             | Метод предназначен для получения списка сообщений, находящихся в очереди на отправку                                      | [ShowMessagesQueue](https://green-api.com/docs/api/queues/ShowMessagesQueue/)                            |
 | `queues.clearMessagesQueue`            | Метод предназначен для очистки очереди сообщений на отправку                                                              | [ClearMessagesQueue](https://green-api.com/docs/api/queues/ClearMessagesQueue/)                          |
 | `marking.readChat`                     | Метод предназначен для отметки сообщений в чате прочитанными                                                              | [ReadChat](https://green-api.com/docs/api/marks/ReadChat/)                                               |

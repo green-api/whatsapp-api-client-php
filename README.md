@@ -112,6 +112,32 @@ may block the sender's number. The number in the example is non-existent.
 
 Example url: [createGroupAndSendMessage.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/createGroupAndSendMessage.php)
 
+### Voice calls
+
+The `calls` methods control WhatsApp voice calls of the instance: 1:1 calls only, one call at a time, on plans that
+include calls. They start, accept, reject and end calls and return the call state and the recording. The call audio
+needs WebRTC, which this library does not include, so a call answered from PHP is silent. Outgoing calls work only to
+chats that wrote or called the instance in the last 72 hours.
+
+```
+$dial = $greenApi->calls->callsDial('11001234567@c.us');
+$callId = $dial->data->callId;
+
+$state = $greenApi->calls->callsState();
+echo $state->data->state;
+
+$greenApi->calls->callsHangUp();
+
+$recording = $greenApi->calls->getCallRecording($callId);
+$incoming = $greenApi->journals->lastIncomingCalls(60);
+```
+
+`callId` is the `idMessage` of the call webhooks (`incomingCall`, `outgoingCall`), enable them with
+`incomingCallWebhook` and `outgoingCallWebhook` in `setSettings`. The methods that need a call return code 409 when
+there is none.
+
+Example url: [calls.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/calls.php)
+
 ### Receive incoming messages by HTTP API
 
 The general concept of receiving data in the Green API is described [here](https://green-api.com/en/docs/api/receiving/)
@@ -146,6 +172,7 @@ This method will be called when an incoming message is received. Next, process m
 | Example of sending interactive buttons                         | [sendInteractiveButtons.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/sendInteractiveButtons.php)   |
 | Example of updating group settings                             | [updateGroupSettings.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/updateGroupSettings.php)         |
 | Example of getting chats list                                  | [getChats.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/getChats.php)                               |
+| Example of voice calls                                         | [calls.php](https://github.com/green-api/whatsapp-api-client-php/blob/master/examples/calls.php)                                     |
 
 ## The full list of the library methods
 
@@ -161,6 +188,13 @@ This method will be called when an incoming message is received. Next, process m
 | `account.getAuthorizationCode`         | The method is designed to authorize an instance by phone number                                                          | [GetAuthorizationCode](https://green-api.com/en/docs/api/account/GetAuthorizationCode/)                     |
 | `account.setProfilePicture`            | The method is designed to set the avatar of the account                                                                  | [SetProfilePicture](https://green-api.com/en/docs/api/account/SetProfilePicture/)                           |
 | `account.updateApiToken`               | The method is designed to update the instance API token                                                                  | [UpdateApiToken](https://green-api.com/en/docs/api/account/UpdateApiToken/)                                  |
+| `calls.callsDial`                      | The method starts an outgoing voice call                                                                                 | [CallsDial](https://green-api.com/en/docs/api/calls/callsDial/)                                              |
+| `calls.callsAccept`                    | The method accepts the incoming call                                                                                     | [CallsAccept](https://green-api.com/en/docs/api/calls/callsAccept/)                                          |
+| `calls.callsReject`                    | The method rejects the incoming call                                                                                     | [CallsReject](https://green-api.com/en/docs/api/calls/callsReject/)                                          |
+| `calls.callsHangUp`                    | The method ends the current call                                                                                         | [CallsHangUp](https://green-api.com/en/docs/api/calls/callsHangUp/)                                          |
+| `calls.callsState`                     | The method returns the current call state                                                                                | [CallsState](https://green-api.com/en/docs/api/calls/callsState/)                                            |
+| `calls.callsGetIceServers`             | The method returns the ICE servers for the call audio                                                                    | [CallsGetIceServers](https://green-api.com/en/docs/api/calls/callsGetIceServers/)                            |
+| `calls.getCallRecording`               | The method returns the recording of a call                                                                               |                                                                                                              |
 | `contacts.addContact()`                | The method is aimed for adding a number to contacts                                                                      | [AddContact](https://green-api.com/en/docs/api/contacts/AddContact)                                    |
 | `contacts.editContact()`               | The method is used to edit a number in contacts                                                                          | [EditContact](https://green-api.com/en/docs/api/contacts/EditContact)                                     |
 | `contacts.deleteContact()`             | The method is used to remove a number from contacts                                                                      | [DeleteContact](https://green-api.com/en/docs/api/contacts/DeleteContact)                  |
@@ -177,6 +211,8 @@ This method will be called when an incoming message is received. Next, process m
 | `journals.getChatHistory`              | The method returns the chat message history                                                                              | [GetChatHistory](https://green-api.com/en/docs/api/journals/GetChatHistory/)                                |
 | `journals.lastIncomingMessages`        | The method returns the most recent incoming messages of the account                                                      | [LastIncomingMessages](https://green-api.com/en/docs/api/journals/LastIncomingMessages/)                    |
 | `journals.lastOutgoingMessages`        | The method returns the last sent messages of the account                                                                 | [LastOutgoingMessages](https://green-api.com/en/docs/api/journals/LastOutgoingMessages/)                    |
+| `journals.lastIncomingCalls`           | The method returns the last incoming calls of the account                                                                | [LastIncomingCalls](https://green-api.com/en/docs/api/journals/LastIncomingCalls/)                          |
+| `journals.lastOutgoingCalls`           | The method returns the last outgoing calls of the account                                                                | [LastOutgoingCalls](https://green-api.com/en/docs/api/journals/LastOutgoingCalls/)                          |
 | `queues.showMessagesQueue`             | The method is designed to get the list of messages that are in the queue to be sent                                      | [ShowMessagesQueue](https://green-api.com/en/docs/api/queues/ShowMessagesQueue/)                            |
 | `queues.clearMessagesQueue`            | The method is designed to clear the queue of messages to be sent                                                         | [ClearMessagesQueue](https://green-api.com/en/docs/api/queues/ClearMessagesQueue/)                          |
 | `marking.readChat`                     | The method is designed to mark chat messages as read                                                                     | [ReadChat](https://green-api.com/en/docs/api/marks/ReadChat/)                                               |

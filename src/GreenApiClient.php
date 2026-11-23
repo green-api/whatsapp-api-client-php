@@ -10,6 +10,7 @@
 namespace GreenApi\RestApi;
 
 use GreenApi\RestApi\tools\Account;
+use GreenApi\RestApi\tools\Calls;
 use GreenApi\RestApi\tools\Contacts;
 use GreenApi\RestApi\tools\Groups;
 use GreenApi\RestApi\tools\Journals;
@@ -34,6 +35,10 @@ class GreenApiClient {
 	 * @var Account
 	 */
 	public $account;
+	/**
+	 * @var Calls
+	 */
+	public $calls;
 	/**
 	 * @var Contacts
 	 */
@@ -90,6 +95,7 @@ class GreenApiClient {
 
 		if ($this->idInstance && $this->apiTokenInstance) {
 			$this->account = new Account( $this );
+			$this->calls = new Calls( $this );
 			$this->contacts = new Contacts( $this );
 			$this->groups = new Groups( $this );
 			$this->journals = new Journals( $this );
@@ -148,11 +154,11 @@ class GreenApiClient {
 		switch ( $method ) {
 			case 'POST':
 				if ( ! $headers && ! $is_files ) {
-					curl_setopt( $curl, CURLOPT_POST, count( $payload ) );
+					curl_setopt( $curl, CURLOPT_POST, true );
 				} elseif ( $is_files ) {
 					curl_setopt( $curl, CURLOPT_POST, count( $payloadData ) );
 				}
-				curl_setopt( $curl, CURLOPT_POSTFIELDS, $payloadData );
+				curl_setopt( $curl, CURLOPT_POSTFIELDS, $payloadData ?? '' );
 				break;
 			case 'PUT':
 				curl_setopt( $curl, CURLOPT_CUSTOMREQUEST, 'PUT' );

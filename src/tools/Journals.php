@@ -108,4 +108,48 @@ class Journals
             'GET', '{{host}}/waInstance{{idInstance}}/LastOutgoingMessages/{{apiTokenInstance}}', $requestBody
         );
     }
+
+    /**
+     * The method returns the last incoming calls of the account.
+     *
+     * @param int|null $minutes
+     *
+     * @return stdClass
+     *
+     * @link https://green-api.com/en/docs/api/journals/LastIncomingCalls/
+     */
+    public function lastIncomingCalls(?int $minutes = null): stdClass
+    {
+        $requestBody = null;
+
+        if ($minutes) {
+            $requestBody['minutes'] = $minutes;
+        }
+
+        return $this->greenApi->request(
+            'GET', '{{host}}/waInstance{{idInstance}}/lastIncomingCalls/{{apiTokenInstance}}', $requestBody
+        );
+    }
+
+    /**
+     * The method returns the last outgoing calls of the account.
+     *
+     * @param int|null $minutes
+     *
+     * @return stdClass
+     *
+     * @link https://green-api.com/en/docs/api/journals/LastOutgoingCalls/
+     */
+    public function lastOutgoingCalls(?int $minutes = null): stdClass
+    {
+        $requestBody = null;
+
+        if ($minutes) {
+            $requestBody['minutes'] = $minutes;
+        }
+
+        return $this->greenApi->request(
+            'GET', '{{host}}/waInstance{{idInstance}}/lastOutgoingCalls/{{apiTokenInstance}}', $requestBody
+        );
+    }
 }

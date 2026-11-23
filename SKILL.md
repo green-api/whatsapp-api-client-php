@@ -89,6 +89,7 @@ $greenApi = new GreenApiClient($idInstance, $apiTokenInstance);
 | Property | Class | File |
 |----------|--------|------|
 | `$greenApi->account` | `Account` | `src/tools/Account.php` |
+| `$greenApi->calls` | `Calls` | `src/tools/Calls.php` |
 | `$greenApi->contacts` | `Contacts` | `src/tools/Contacts.php` |
 | `$greenApi->sending` | `Sending` | `src/tools/Sending.php` |
 | `$greenApi->groups` | `Groups` | `src/tools/Groups.php` |
@@ -387,7 +388,11 @@ Detail pages: `references/*.md`. Doc links are official.
 
 ### `journals` — [Journals](https://green-api.com/en/docs/api/journals/)
 
-`getChatHistory`, `getMessage`, `lastIncomingMessages`, `lastOutgoingMessages` — [references/journals.md](./references/journals.md).
+`getChatHistory`, `getMessage`, `lastIncomingMessages`, `lastOutgoingMessages`, `lastIncomingCalls`, `lastOutgoingCalls` — [references/journals.md](./references/journals.md).
+
+### `calls` — [Calls](https://green-api.com/en/docs/calls/)
+
+`callsDial`, `callsAccept`, `callsReject`, `callsHangUp`, `callsState`, `callsGetIceServers`, `getCallRecording` — [references/calls.md](./references/calls.md). Call control only: the SDK has no call audio, a call answered from PHP is silent.
 
 ### `queues` / `marking`
 
@@ -421,7 +426,6 @@ Examples present in official docs / other language SDKs but **missing** from thi
 - `sendPoll`, `sendInteractiveButtons`, `sendInteractiveButtonsReply`
 - `getChats`, `getStatusInstance`, `getStateInstanceHistory`, `updateApiToken`
 - `updateGroupSettings`, `deleteStatus`
-- `lastIncomingCalls`, `lastOutgoingCalls`
 - `getWebhooksCount`, `clearWebhooksQueue`
 - ReceiveNotification `receiveTimeout` query parameter
 
@@ -442,6 +446,7 @@ Use raw HTTP only if the user explicitly asks to call the REST API outside the S
 | Constructor 3rd arg as host | 3rd is `partnerToken`; hosts are 4th/5th |
 | Wrong property name | Use `serviceMethods` not `service`; `marking` not `marks` |
 | `code === 200` but empty `data` on receive | No notification (timeout) — loop again |
+| Answered call is silent | The SDK controls calls only, the call audio needs a WebRTC client |
 | File send fails | Use media host (SDK does for upload methods); size ≤ 100 MB |
 
 ---
@@ -466,6 +471,7 @@ Use raw HTTP only if the user explicitly asks to call the REST API outside the S
 - [references/groups.md](./references/groups.md)
 - [references/service.md](./references/service.md)
 - [references/journals.md](./references/journals.md)
+- [references/calls.md](./references/calls.md)
 - [references/queues-marking.md](./references/queues-marking.md)
 - [references/contacts.md](./references/contacts.md)
 - [references/statuses.md](./references/statuses.md)
